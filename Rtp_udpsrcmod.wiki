@@ -1,0 +1,14 @@
+
+''my-udp-gst-plugin'''
+
+riceve stream rtp utilizzando la funzione di sistema recvmmsg(), solo su sistemi Unix, per catturare più pacchetti in contemporanea contro al singolo pacchetto preso dal filtro udpsrc.
+
+Property: 
+ - message-size=<x> numero pacchetti da prendere, default 4 
+
+Pipeline prova:
+ - inviare stream udp verso filtro fakesink
+
+{{{
+ gst-launch-1.0 --gst-plugin-path=/home/utente/my-udp-gst-plugin/src/.libs  udpsrcmod port=20000 caps="application/x-rtp, payload=(int)98, clock-rate=(int)27000000 " ! fakesink
+}}}

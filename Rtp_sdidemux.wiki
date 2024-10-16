@@ -1,0 +1,19 @@
+''my-sdi-demux-gst-plugin''
+
+estrae da stream sdi 
+ - uno stream video in formato UYVP 
+ - due stream audio(da implementare in modalità HD)
+ - uno stream con altri ancillary data(da implementare)
+
+Property:
+    - sdflag=true/true, SD/HD
+
+    - realtime=false/true, modalità offline più lenta ma miglior precisione/veloce  
+
+Pipeline di prova :
+
+- salvare file video yuv.raw a partire da file sdi.raw prodotto da rtpsdidepay
+  
+{{{
+gst-launch-1.0 --gst-plugin-path=/home/utente/my-sdi-gst-plugin/src/.libs filesrc location=/tmp/sdi.raw blocksize=1378 ! sdidemux name=sdi silent=true realtime=false sdflag=true sdi.video ! queue ! filesink location=/tmp/yuv.raw sdi.audio_1 ! queue ! fakesink sdi.audio_2 ! queue ! fakesink
+}}}

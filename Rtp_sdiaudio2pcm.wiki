@@ -1,0 +1,14 @@
+''my-sdi-audio-gst-plugin''
+
+converte stream audio prodotto da sdidemux elaborando stream sdi nel formato SD in audio pcm a 4 canali secondo standard SMPTE 272M-1994[[BR]]
+
+Property:
+  - nsample=<x> numero di sample audio da accorpare in buffer uscita, default=1 
+
+Pipeline prova:
+
+  - estrae file audio pcm con 4 canali da file audio prodotto da sdidemux
+
+{{{
+  gst-launch-1.0 -v --gst-debug=sdiaudio2pcm:0 --gst-plugin-path=/home/utente/my-sdi-audio-gst-plugin/src/.libs filesrc location=/tmp/audio_1 blocksize=30 ! sdiaudio2pcm ! queue ! filesink  location=/tmp/audio.1.ch1-2-3-4.pcm
+}}}

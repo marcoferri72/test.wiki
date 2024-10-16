@@ -1,0 +1,22 @@
+
+''test_main''
+
+consente di abilitare/disabilitare il funzionamento dell'elemento valve passato nella pipeline di comando intervenendo sullo standard input del processo
+
+Argomenti:
+
+ -<z> pipeline da eseguire ricordandosi di asseggnare all'elemento valve da comandare nella pipeline il nome ''"valve"''
+
+ -h, --help  show help options
+
+segnali accettati su standard input:
+ - 1 abilita drop
+ - 2 disabilita drop
+
+Esempio riga comando:
+
+ - per testare attivazione e disattivazione del componente valve su segnale video di prova  
+ 
+{{{
+   test_main/test_valve  --gst-debug-level=0  "videotestsrc name=src ! capsfilter caps=\"video/x-raw, width=(int)320, height=(int)240\" ! valve name=valve ! autovideosink" 
+}}} 

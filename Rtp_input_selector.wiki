@@ -1,0 +1,41 @@
+
+''test_main''
+
+consente di effettuare la commutazione dei segnali in ingresso sia intervenendo sullo standard input del processo sia sulla named-pipe ''/tmp/Pipe'' 
+
+Argomenti:
+
+ -d, --domain <x> imposta PTP domain
+
+ -i, --interface <y> imposta PTP interface
+
+ -<z> pipeline da eseguire ricordandosi di asseggnare all'elemento inputselector da comandare nella pipeline il nome ''"inputselector"''
+
+ -h, --help  show help options  
+
+segnali accettati su standard input:
+ - 1 passa a stream successivo se presente o riparte dal primo
+ - 2 cambia stato pipeline a READY
+ - 3 cambia stato pipeline a PAUSED
+ - 4 cambia stato pipeline a PLAY
+esempi scrittura su named-pipe:
+{{{
+    echo -n sink_0 >> /tmp/Pipe
+    echo -n sink_1 >> /tmp/Pipe
+    echo -n READY >> /tmp/Pipe
+    echo -n PAUSE >> /tmp/Pipe
+    echo -n PLAY >> /tmp/Pipe
+}}}
+
+
+Esempio riga comando:
+
+- per testare commutazione e impostazione statto pipeline a partire da due sorgenti rtp verso fakesink
+
+{{{
+   test_main/test_input_selector --gst-debug-level=0  --gst-debug=input-selector:4,sdidemux:0 --gst-plugin-path=/home/utente/my-rtp-sdi-depay-gst-plugin/src/.libs:/home/utente/my-sdi-gst-plugin/src/.libs:/home/utente/my-udp-gst-plugin/src/.libs "input-selector name=inputselector  ! queue ! fakesink dump=true udpsrc name=source1 address=\"239.59.22.1\" port=1234 caps=\"application/x-rtp\" ! rtpjitterbuffer ! rtpmp2tdepay ! tsdemux ! avdec_mpeg2video ! inputselector.sink_0 udpsrc name=source2 address=\"239.59.22.2\" port=1234 caps=\"application/x-rtp\" ! rtpjitterbuffer ! rtpmp2tdepay ! tsdemux ! avdec_mpeg2video ! inputselector.sink_1 "
+}}}
+
+
+
+

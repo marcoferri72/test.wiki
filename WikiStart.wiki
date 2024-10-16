@@ -1,0 +1,80 @@
+'''RTP Convert'''
+
+svn  http://10.54.130.11/svn/RTPConverter
+
+versione test installato su 10.54.131.130/139 utente/(chiedere ad Occhiena per pwd)
+
+[[BR]]
+
+'''Filtri''':
+- [wiki:Rtp_udpsrcmod udpsrcmod]
+
+- [wiki:Rtp_rtpsdidepay rtpsdidepay]
+
+- [wiki:Rtp_sdidemux sdidemux]
+
+- [wiki:Rtp_sdiaudio2pcm sdiaudio2pcm] 
+  
+[[BR]]
+
+Compilazione:[[BR]]
+Copiare le cartelle del filtro su file system 
+{{{
+  svn co http://10.54.130.11/svn/RTPConverter/<cartella filetro>
+}}}
+entrare nella cartella e lanciare il make
+{{{
+  cd  <cartella filetro>
+  ./configure
+  make
+}}}
+
+ 
+Pipeline di prova :
+
+
+- salvare file yuv.raw da pcchetti rtp contenenti stream sdi nel formato HD
+   
+{{{
+gst-launch-1.0 --gst-plugin-path=/home/utente/my-rtp-sdi-depay-gst-plugin/src/.libs:/home/utente/my-sdi-gst-plugin/src/.libs:/home/utente/my-udp-gst-plugin/src/.libs --gst-debug=sdidemux:0,rtpsdidepay:0,udpsrcmod:0 -v udpsrcmod port=20000 caps="application/x-rtp, payload=(int)98, clock-rate=(int)27000000 " ! rtpjitterbuffer latency=400 mode=0 drop-on-latency=true ! queue ! rtpsdidepay silent=true ! queue ! sdidemux silent=true realtime=true sdflag=false ! filesink location=/tmp/test.yuv.hd.raw
+}}}
+
+ 
+- pipeline di visualizzazione UYVP SD(nei forum l'uso di videoparse viene sconsigliato essendo un bad plugin)
+  
+{{{
+gst-launch-1.0 -v filesrc location=/tmp/yuv.raw ! queue ! videoparse format=uyvp width=720 height=576 framerate=25/1 interlaced=true  top-field-first=true ! videoconvert  ! autovideosink
+}}}
+
+- pipeline di riproduzione in linea sdi nel formato HD:
+
+{{{
+gst-launch-1.0 --gst-plugin-path=/home/utente/my-rtp-sdi-depay-gst-plugin/src/.libs:/home/utente/my-sdi-gst-plugin/src/.libs:/home/utente/my-udp-gst-plugin/src/.libs  udpsrcmod port=20000 caps="application/x-rtp, payload=(int)98, clock-rate=(int)27000000 " ! queue ! rtpsdidepay silent=true ! sdidemux silent=true realtime=true sdflag=false ! videoparse format=uyvp width=1920 height=1080 framerate=25/1 interlaced=true top-field-first=true ! videoconvert !   autovideosink sync=false
+}}}
+
+- pipeline di riproduzione in linea video sdi nel formato SD e ritrasmissione in broadcast dei primi due canali del primo audio stream
+
+{{{
+gst-launch-1.0 -v --gst-plugin-path=/home/utente/my-rtp-sdi-depay-gst-plugin/src/.libs:/home/utente/my-sdi-gst-plugin/src/.libs:/home/utente/my-udp-gst-plugin/src/.libs:/home/utente/my-sdi-audio-gst-plugin/src/.libs --gst-debug=sdidemux:0 udpsrcmod port=20000 caps="application/x-rtp, payload=(int)98, clock-rate=(int)27000000" ! queue ! rtpsdidepay silent=true ! sdidemux name=s silent=true realtime=true sdflag=true s.video ! queue ! videoparse format=uyvp width=720 height=576 framerate=25/1 interlaced=true top-field-first=true ! videoconvert !   autovideosink sync=false s.audio_1 ! queue ! sdiaudio2pcm nsample=60 ! capsfilter caps="audio/x-raw, format=(string)S24BE, channels=4, rate=48000, channel-mask=(bitmask)0x00000000003300, layout=(string)interleaved" ! audioconvert ! audio/x-raw, format=S24BE, rate=48000, layout=interleaved, channels=2 ! queue  ! rtpL24pay ! udpsink host="239.54.54.1" port=20002    s.audio_2 ! queue ! fakesink
+}}}
+
+[[BR]]
+
+'''Applicazioni''': 
+- [wiki:Rtp_valve test_valve]
+
+- [wiki:Rtp_input_selector test_input_selector]
+
+
+[[BR]]
+
+Compilazione:[[BR]]
+Copiare le cartelle ''test_main'' su file system 
+{{{
+  svn co http://10.54.130.11/svn/RTPConverter/test_main
+}}}
+entrare nella cartella e lanciare il make
+{{{
+  cd  test_main
+  make
+}}}

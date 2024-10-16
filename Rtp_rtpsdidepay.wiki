@@ -1,0 +1,12 @@
+''my-rtp-sdi-depay-gst-plugin''
+
+estrae stream sdi da pacchetti rtp formattati seguendo standard SMPTE 2022-6:2012
+
+Pipeline di prova:
+
+- salvare file sdi.raw da pcchetti rtp
+  
+{{{
+gst-launch-1.0 --gst-plugin-path=/home/utente/my-rtp-sdi-depay-gst-plugin/src/.libs:/home/utente/my-udp-gst-plugin/src/.libs  udpsrcmod port=20000 caps="application/x-rtp, payload=(int)98, clock-rate=(int)27000000 " ! rtpjitterbuffer latency=400 mode=0 drop-on-latency=true ! queue ! rtpsdidepay silent=true ! filesink location=/tmp/sdi.raw
+}}}
+
